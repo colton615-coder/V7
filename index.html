@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Colt App">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Colt App — iOS PWA</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="view" role="main" aria-live="polite">
+    <!-- HOME -->
+    <section id="home" class="screen active" aria-label="Home">
+      <div class="card">
+        <form id="quickExpenseForm" class="qadd" autocomplete="off">
+          <input type="number" step="0.01" inputmode="decimal" name="amount" placeholder="$" aria-label="Amount" required>
+          <input name="category" list="catList" placeholder="🍔 Food" aria-label="Category" required>
+          <input name="note" placeholder="Note" aria-label="Note (optional)">
+          <button class="primary" type="submit">Add</button>
+        </form>
+      </div>
+      <div class="chips">
+        <div><span class="muted">Income</span><strong id="homeIncome" class="mono">$0.00</strong></div>
+        <div><span class="muted">Expenses</span><strong id="homeExpenses" class="mono">$0.00</strong></div>
+        <div><span class="muted">Net</span><strong id="homeNet" class="mono">$0.00</strong></div>
+      </div>
+      <div class="card mini-list">
+        <div class="row-head">
+          <h3>Recent</h3>
+          <button class="ghost" data-screen="budget">Open All →</button>
+        </div>
+        <ul id="recentList" class="list tight"></ul>
+      </div>
+    </section>
+
+    <!-- BUDGET -->
+    <section id="budget" class="screen" aria-label="Budget">
+      <div class="card">
+        <div class="row-head">
+          <h2>Transactions</h2>
+        </div>
+        <form id="txForm" class="grid two compact" autocomplete="off">
+          <div class="row"><label>Type</label><select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+          <div class="row"><label>Amount</label><input type="number" step="0.01" inputmode="decimal" name="amount" required></div>
+          <div class="row"><label>Category</label><input name="category" list="catList" required></div>
+          <div class="row"><label>Date</label><input type="date" name="date" required></div>
+          <div class="row span-2"><label>Note</label><input name="note" placeholder="Optional"></div>
+          <button class="primary span-2" type="submit">Save</button>
+        </form>
+      </div>
+      <div class="card">
+        <ul id="txList" class="list tight"></ul>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="tasks" class="screen" aria-label="Tasks">
+      <div class="card">
+        <div class="row-head"><h2>Tasks</h2></div>
+        <form id="taskForm" class="qadd" autocomplete="off">
+          <input name="text" placeholder="New task…" required>
+          <button class="primary" type="submit">Add</button>
+        </form>
+        <ul id="taskList" class="list tight"></ul>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="stats" class="screen" aria-label="Stats">
+      <div class="card">
+        <div class="row-head"><h2>Month</h2></div>
+        <canvas id="chart" width="400" height="176" role="img" aria-label="Monthly expenses"></canvas>
+        <div class="row compact">
+          <label>Budget</label><input id="budgetGoal" type="number" inputmode="decimal" step="0.01">
+          <label>Rollover</label><input id="rolloverToggle" type="checkbox" role="switch">
+        </div>
+        <div class="chips">
+          <div><span class="muted">Carry</span><strong id="sumCarry" class="mono">$0.00</strong></div>
+          <div><span class="muted">Effective</span><strong id="sumEffective" class="mono">$0.00</strong></div>
+          <div><span class="muted">Spent</span><strong id="sumSpent" class="mono">$0.00</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-head"><h2>Category Budgets</h2></div>
+        <form id="budgetCatForm" class="qadd" autocomplete="off">
+          <input name="cat" list="catList" placeholder="🍔 Food" required>
+          <input name="amt" type="number" step="0.01" inputmode="decimal" placeholder="300" required>
+          <button class="primary" type="submit">Save</button>
+        </form>
+        <ul id="catBudgetsList" class="list tight"></ul>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="screen" aria-label="Settings">
+      <div class="card">
+        <div class="row compact"><label>Light theme</label><input id="themeToggle" type="checkbox" role="switch"></div>
+      </div>
+      <div class="card">
+        <h2>Data</h2>
+        <div class="row compact"><button id="exportBtn">Export JSON</button><button id="importBtn">Import JSON</button></div>
+        <div class="row compact"><button id="exportCsvBtn">Export CSV</button><button id="importCsvBtn">Import CSV</button></div>
+        <div class="row compact"><button id="resetBtn" class="danger">Reset All</button></div>
+        <textarea id="ioArea" placeholder="Paste JSON or CSV here…" rows="4"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Categories datalist -->
+  <datalist id="catList">
+    <option value="🍔 Food"></option>
+    <option value="🛒 Groceries"></option>
+    <option value="☕ Coffee"></option>
+    <option value="⛽ Gas"></option>
+    <option value="🚗 Car"></option>
+    <option value="🏠 Rent"></option>
+    <option value="💡 Utilities"></option>
+    <option value="📱 Phone"></option>
+    <option value="💼 Work"></option>
+    <option value="🎬 Entertainment"></option>
+    <option value="🎁 Gifts"></option>
+    <option value="💊 Health"></option>
+    <option value="🚕 Transport"></option>
+    <option value="✈️ Travel"></option>
+    <option value="📚 Education"></option>
+    <option value="💸 Other"></option>
+  </datalist>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tabbar" role="navigation" aria-label="Tabs">
+    <button data-screen="home" class="active" aria-label="Home">🏠<span>Home</span></button>
+    <button data-screen="budget" aria-label="Budget">💵<span>Budget</span></button>
+    <button data-screen="tasks" aria-label="Tasks">☑️<span>Tasks</span></button>
+    <button data-screen="stats" aria-label="Stats">📈<span>Stats</span></button>
+    <button data-screen="settings" aria-label="Settings">⚙️<span>Settings</span></button>
+  </nav>
+
+  <script defer src="app.js"></script>
+</body>
+</html>
